@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job Skill Tagging Quality Audit — Detailed Report</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.5in 0.55in;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: #1e293b;
+    font-size: 9.2pt;
+    line-height: 1.4;
+    margin: 0;
+  }
+  .page-break { page-break-before: always; }
+  .header {
+    border-bottom: 2.5px solid #1e3a8a;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .header h1 {
+    font-size: 16.5pt;
+    margin: 0;
+    color: #1e3a8a;
+    letter-spacing: -0.3px;
+  }
+  .header .subtitle {
+    font-size: 9pt;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .header .meta {
+    text-align: right;
+    font-size: 8.3pt;
+    color: #475569;
+    font-weight: 600;
+  }
+  h2 {
+    font-size: 11pt;
+    color: #1e3a8a;
+    margin: 12px 0 6px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-left: 3.5px solid #2563eb;
+    padding-left: 7px;
+  }
+  h3 {
+    font-size: 9.8pt;
+    color: #0f172a;
+    margin: 9px 0 4px 0;
+  }
+  p { margin: 0 0 6px 0; }
+  ul, ol { margin: 3px 0 8px 0; padding-left: 18px; }
+  li { margin-bottom: 3.5px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.2pt;
+    background: #f1f5f9;
+    padding: 1px 3.5px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 8px 0 10px 0;
+  }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+  .kpi .label {
+    font-size: 7.6pt;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .kpi .val {
+    font-size: 14.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.15;
+    margin: 2px 0;
+  }
+  .kpi .sub {
+    font-size: 7.7pt;
+    color: #475569;
+  }
+  .kpi.warn .val { color: #b91c1c; }
+  .kpi.good .val { color: #1d4ed8; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 9px 0;
+    font-size: 8.3pt;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 4px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-weight: 600;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .callout {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 3.5px solid #64748b;
+    border-radius: 4px;
+    padding: 7px 10px;
+    margin: 6px 0 10px 0;
+    font-size: 8.6pt;
+  }
+  .fix-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 3.5px solid #16a34a;
+    border-radius: 5px;
+    padding: 8px 11px;
+    margin: 6px 0 10px 0;
+  }
+  .warn-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 3.5px solid #dc2626;
+    border-radius: 5px;
+    padding: 8px 11px;
+    margin: 6px 0 10px 0;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .appendix-table {
+    font-size: 7.1pt;
+    line-height: 1.25;
+  }
+  .appendix-table th, .appendix-table td {
+    padding: 2.5px 4px;
+  }
+  .appendix-table tr { break-inside: avoid; }
+  .clean-row { background: #f8fafc; }
+  .err-num { color: #b91c1c; font-weight: 700; }
+  .muted { color: #94a3b8; }
+  .footer-note {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 8pt;
+    color: #64748b;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Job Skill Tagging Quality Audit &mdash; Detailed Report</h1>
+    <div class="subtitle">Evaluation Framework, Quantitative Audit, Root-Cause Analysis, and Remediation Plan</div>
+  </div>
+  <div class="meta">
+    50 Job Descriptions<br>
+    200 Model Tags &middot; 54-Skill Taxonomy
+  </div>
+</div>
+
+<h2>1. Executive Summary</h2>
+<p>Students on the job board are matched to roles using model-generated skill tags. False-positive tags route candidates to roles they cannot perform, while false-negative omissions hide qualifying roles. Across all <strong>50</strong> job descriptions (<strong>177</strong> required skills, <strong>50</strong> nice-to-have skills, and <strong>200</strong> emitted tags), the tagger achieves <strong>77.0% tag precision</strong> (<code>154/200</code>) and <strong>75.7% required-skill recall</strong> (<code>134/177</code>). Only <strong>18.0% of JDs</strong> (<code>9/50</code>) are completely error-free: <strong>33 JDs</strong> contain at least one wrong tag and <strong>30 JDs</strong> miss at least one required skill.</p>
+
+<div class="kpi-strip">
+  <div class="kpi good"><div class="label">Tag Precision</div><div class="val">77.0%</div><div class="sub">154 / 200 right (134 req + 20 bonus)</div></div>
+  <div class="kpi warn"><div class="label">Tag Error Rate</div><div class="val">23.0%</div><div class="sub">46 / 200 wrong (33 JDs affected)</div></div>
+  <div class="kpi warn"><div class="label">Required Miss Rate</div><div class="val">24.3%</div><div class="sub">43 / 177 missed (75.7% recall)</div></div>
+  <div class="kpi"><div class="label">Error-Free JDs</div><div class="val">18.0%</div><div class="sub">9 / 50 JDs with 0 wrong &amp; 0 missed</div></div>
+</div>
+
+<h2>2. Check Design (Evaluation Rules &amp; Rationale)</h2>
+<p>Every model tag was evaluated deterministically against the canonical taxonomy in <code>data/skill-list.csv</code> (54 skills) and the explicit skill clauses in each JD (<code>data/job-descriptions-tagged.csv</code>):</p>
+<ul>
+  <li><strong>Right vs. Wrong Tags:</strong> A tag is <strong>Right</strong> iff it matches an exact canonical entry in <code>skill-list.csv</code> <em>and</em> is explicitly requested in the JD text. Any tag outside the taxonomy or unsupported by the JD text is <strong>Wrong</strong>.</li>
+  <li><strong>Missed Skills:</strong> A skill is <strong>Missing</strong> iff it is an explicitly <strong>required</strong> canonical skill in the JD that does not appear verbatim in <code>model_tags</code>.</li>
+  <li><strong>Synonyms &amp; Spelling Variants:</strong> Marked <strong>Wrong</strong> (non-canonical) and counted as <strong>Missing</strong> under the canonical skill. Student matching joins on exact <code>skill-list.csv</code> IDs, so emitting <code>Excel</code> instead of <code>Microsoft Excel</code> or <code>Financial Modeling</code> instead of <code>Financial Modelling</code> breaks matching just like an omission.</li>
+  <li><strong>Nice-to-Have Skills</strong> (<em>&ldquo;Bonus if&hellip;&rdquo;</em>, <em>&ldquo;Nice to have:&rdquo;</em>, <em>&ldquo;is a plus, not a must&rdquo;</em>): Treated asymmetrically&mdash;<strong>Right</strong> if tagged canonically and present in the JD (20/50 tagged), and <strong>not counted as Missing</strong> if omitted (30/50 omitted), because candidates without a bonus skill can still qualify for the role.</li>
+</ul>
+
+<h2>3. Aggregate Numbers &amp; Sensitivity Analysis</h2>
+<table>
+  <thead>
+    <tr><th>Metric / Category</th><th class="num">Count</th><th class="num">Rate</th><th>Breakdown &amp; Interpretation</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Right tags (Tag Precision)</strong></td><td class="num">154 / 200</td><td class="num">77.0%</td><td>134 required canonical matches + 20 grounded nice-to-have matches</td></tr>
+    <tr><td><strong>Wrong tags (Tag Error Rate)</strong></td><td class="num">46 / 200</td><td class="num">23.0%</td><td>18 unnormalized synonyms + 16 out-of-taxonomy soft skills + 12 hallucinations</td></tr>
+    <tr><td><strong>Required skills matched (Recall)</strong></td><td class="num">134 / 177</td><td class="num">75.7%</td><td>Verbatim canonical matches on mandatory JD skills</td></tr>
+    <tr><td><strong>Required skills missed (Miss Rate)</strong></td><td class="num">43 / 177</td><td class="num">24.3%</td><td>18 replaced by non-canonical aliases + 25 completely omitted from output</td></tr>
+    <tr><td><strong>Nice-to-have skills</strong></td><td class="num">20 / 50</td><td class="num">40.0%</td><td>20 tagged &amp; counted Right; 30 omitted &amp; excluded from miss penalties</td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr><th>Sensitivity Scenario</th><th class="num">Right Tags</th><th class="num">Wrong Tags</th><th class="num">Precision</th><th class="num">Missed Skills</th><th class="num">Miss Rate</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Primary Rule (Strict Canonical, Asymmetric Bonus)</strong></td><td class="num">154 / 200</td><td class="num">46 / 200</td><td class="num">77.0%</td><td class="num">43 / 177</td><td class="num">24.3%</td></tr>
+    <tr><td>Lenient Synonyms (Accept aliases as valid)</td><td class="num">172 / 200</td><td class="num">28 / 200</td><td class="num">86.0%</td><td class="num">25 / 177</td><td class="num">14.1%</td></tr>
+    <tr><td>Strict Required-Only (Penalize nice-to-have tags as wrong)</td><td class="num">134 / 200</td><td class="num">66 / 200</td><td class="num">67.0%</td><td class="num">43 / 177</td><td class="num">24.3%</td></tr>
+    <tr><td>All Mentioned Mandatory (Require nice-to-have skills too)</td><td class="num">154 / 200</td><td class="num">46 / 200</td><td class="num">77.0%</td><td class="num">73 / 227</td><td class="num">32.2%</td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>4. Failure Pattern Deep Dive (All 46 Wrong Tags &amp; 43 Misses)</h2>
+
+<h3>Pattern 1: Taxonomy &amp; Normalization Drift &mdash; 34 / 46 Wrong Tags (73.9%) &amp; 18 / 43 Misses (41.9%)</h3>
+<p>The model fails to constrain outputs to <code>skill-list.csv</code>, splitting into two sub-modes: (a) <strong>18 unnormalized synonyms/spelling variants</strong> that fail exact taxonomy lookup and simultaneously cause 18 required-skill misses, and (b) <strong>16 out-of-taxonomy soft skills</strong> invented outside the 54-skill list.</p>
+
+<div class="grid-2">
+  <div>
+    <table>
+      <thead><tr><th>Emitted Alias</th><th>Canonical Skill</th><th class="num">#</th><th>Affected JDs</th></tr></thead>
+      <tbody>
+        <tr><td><code>Excel</code></td><td><code>Microsoft Excel</code></td><td class="num">5</td><td><code>JD020</code>, <code>JD030</code>, <code>JD031</code>, <code>JD047</code>, <code>JD050</code></td></tr>
+<tr><td><code>Node</code></td><td><code>Node.js</code></td><td class="num">4</td><td><code>JD003</code>, <code>JD013</code>, <code>JD023</code>, <code>JD043</code></td></tr>
+<tr><td><code>Financial Modeling</code></td><td><code>Financial Modelling</code></td><td class="num">4</td><td><code>JD007</code>, <code>JD017</code>, <code>JD027</code>, <code>JD047</code></td></tr>
+<tr><td><code>JS</code></td><td><code>JavaScript</code></td><td class="num">1</td><td><code>JD022</code></td></tr>
+<tr><td><code>API</code></td><td><code>REST APIs</code></td><td class="num">1</td><td><code>JD023</code></td></tr>
+<tr><td><code>Postgres</code></td><td><code>PostgreSQL</code></td><td class="num">1</td><td><code>JD033</code></td></tr>
+<tr><td><code>Social Media</code></td><td><code>Social Media Marketing</code></td><td class="num">1</td><td><code>JD045</code></td></tr>
+<tr><td><code>ML</code></td><td><code>Machine Learning</code></td><td class="num">1</td><td><code>JD048</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div>
+    <table>
+      <thead><tr><th>Out-of-Taxonomy Tag</th><th class="num">#</th><th>Affected JDs</th></tr></thead>
+      <tbody>
+        <tr><td><code>Leadership</code></td><td class="num">7</td><td><code>JD003</code>, <code>JD011</code>, <code>JD015</code>, <code>JD025</code>, <code>JD026</code>, <code>JD030</code>, <code>JD040</code></td></tr>
+<tr><td><code>Teamwork</code></td><td class="num">3</td><td><code>JD001</code>, <code>JD019</code>, <code>JD039</code></td></tr>
+<tr><td><code>Problem Solving</code></td><td class="num">3</td><td><code>JD013</code>, <code>JD027</code>, <code>JD046</code></td></tr>
+<tr><td><code>Communication</code></td><td class="num">2</td><td><code>JD023</code>, <code>JD031</code></td></tr>
+<tr><td><code>Time Management</code></td><td class="num">1</td><td><code>JD008</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h3>Pattern 2: Company-Name Stereotype Hallucinations &mdash; 12 / 46 Wrong Tags (26.1%)</h3>
+<p>The model leaks employer-name priors into skill predictions even when the skill is completely unrelated to the role and absent from the JD text. Crucially, <strong>all 12 hallucinations are valid entries in <code>skill-list.csv</code></strong>, meaning a simple taxonomy whitelist cannot catch them.</p>
+<table>
+  <thead><tr><th>Company Name</th><th>Hallucinated Tag</th><th class="num">#</th><th>Affected JDs &amp; Roles</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Orbit Logistics</strong></td><td><code>SAP</code></td><td class="num">4</td><td>JD004 (Content Writer), JD040 (HR), JD044 (Content Writer), JD047 (Finance)</td></tr>
+<tr><td><strong>Lumen Cloud Systems</strong></td><td><code>Kubernetes</code></td><td class="num">3</td><td>JD007 (Finance), JD012 (Frontend Developer), JD025 (Marketing)</td></tr>
+<tr><td><strong>Kosha Fintech</strong></td><td><code>Blockchain</code></td><td class="num">3</td><td>JD018 (Machine Learning), JD030 (HR), JD035 (Marketing)</td></tr>
+<tr><td><strong>Nimbus AI Labs</strong></td><td><code>Machine Learning</code></td><td class="num">2</td><td>JD005 (Marketing), JD041 (Data Analyst)</td></tr>
+  </tbody>
+</table>
+
+<h3>Pattern 3: Required-Skill Omissions &amp; Priority Drift &mdash; 25 / 43 Misses (58.1% of Misses, 20 JDs)</h3>
+<p>Even when required skills appear verbatim in the JD, the model drops <strong>25 core skills across 20 JDs</strong>&mdash;often emitting optional nice-to-have skills, soft skills, or company hallucinations instead:</p>
+<ul>
+  <li><code>JD010</code> (HR Intern): Omits required <code>Interviewing</code> and <code>HR Operations</code>, emitting only <code>Recruiting</code>.</li>
+  <li><code>JD043</code> (Backend Developer Intern): Omits required <code>REST APIs</code> and <code>PostgreSQL</code> while tagging optional nice-to-have <code>Git</code> and alias <code>Node</code>.</li>
+  <li><code>JD046</code> (UI/UX Design Intern): Omits required <code>Design Systems</code> and <code>Figma</code> while tagging nice-to-have <code>Wireframing</code> and out-of-taxonomy <code>Problem Solving</code>.</li>
+  <li><code>JD049</code> (Customer Support Intern): Omits required <code>Customer Support</code> and <code>Microsoft Excel</code> while keeping nice-to-have <code>Zendesk</code>.</li>
+  <li>Additional complete omissions occur in <code>JD002</code> (<code>React</code>), <code>JD003</code> (<code>Git</code>), <code>JD008</code> (<code>Machine Learning</code>), <code>JD009</code> (<code>Microsoft Excel</code>), <code>JD013</code> (<code>PostgreSQL</code>), <code>JD014</code> (<code>Content Writing</code>), <code>JD015</code> (<code>Canva</code>), <code>JD016</code> (<code>Figma</code>), <code>JD019</code> (<code>Written English</code>), <code>JD022</code> (<code>HTML</code>), <code>JD027</code> (<code>Accounting</code>, <code>GST</code>), <code>JD028</code> (<code>Machine Learning</code>), <code>JD029</code> (<code>Zendesk</code>), <code>JD041</code> (<code>Power BI</code>), <code>JD044</code> (<code>Copy Editing</code>), and <code>JD045</code> (<code>Copywriting</code>).</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>5. Recommended First Fix, Simulation &amp; Verification Plan</h2>
+
+<div class="fix-box">
+  <p><strong>Change to Make First &mdash; Deterministic Canonical Taxonomy Gate + Alias Normalizer:</strong></p>
+  <p>Insert a lightweight post-processing layer directly after model inference that: (1) maps known surface aliases to their canonical <code>skill-list.csv</code> IDs (<code>Excel</code>&rarr;<code>Microsoft Excel</code>, <code>Node</code>&rarr;<code>Node.js</code>, <code>Financial Modeling</code>&rarr;<code>Financial Modelling</code>, <code>JS</code>&rarr;<code>JavaScript</code>, <code>Postgres</code>&rarr;<code>PostgreSQL</code>, <code>ML</code>&rarr;<code>Machine Learning</code>, <code>Social Media</code>&rarr;<code>Social Media Marketing</code>, <code>API</code>&rarr;<code>REST APIs</code>), deduplicates, and (2) drops any predicted tag not in <code>skill-list.csv</code>.</p>
+</div>
+
+<h3>Why Do This First (Baseline vs. Simulated Fix A)</h3>
+<p>It requires zero model retraining, ships in hours with zero regression risk, and resolves the single largest error cluster immediately&mdash;removing <strong>73.9% of wrong tags</strong> (<code>34/46</code>) and <strong>41.9% of missed required skills</strong> (<code>18/43</code>):</p>
+
+<table>
+  <thead>
+    <tr><th>Metric</th><th class="num">Current Baseline</th><th class="num">After Fix A (Simulated)</th><th class="num">Net Change</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Total Emitted Tags</td><td class="num">200</td><td class="num">184</td><td class="num">-16 soft skills dropped</td></tr>
+    <tr><td>Right Tags</td><td class="num">154</td><td class="num">172</td><td class="num">+18 aliases recovered</td></tr>
+    <tr><td>Wrong Tags</td><td class="num">46</td><td class="num">12</td><td class="num">-34 (-73.9% errors)</td></tr>
+    <tr><td><strong>Tag Precision</strong></td><td class="num"><strong>77.0%</strong></td><td class="num"><strong>93.5%</strong></td><td class="num"><strong>+16.5 pp</strong></td></tr>
+    <tr><td>Matched Required Skills</td><td class="num">134 / 177</td><td class="num">152 / 177</td><td class="num">+18 matched</td></tr>
+    <tr><td>Missed Required Skills</td><td class="num">43 / 177</td><td class="num">25 / 177</td><td class="num">-18 (-41.9% misses)</td></tr>
+    <tr><td><strong>Required-Skill Recall</strong></td><td class="num"><strong>75.7%</strong></td><td class="num"><strong>85.9%</strong></td><td class="num"><strong>+10.2 pp</strong></td></tr>
+  </tbody>
+</table>
+
+<h3>How to Check It Worked</h3>
+<ol>
+  <li><strong>Fresh Held-Out Offline Evaluation:</strong> Test the updated pipeline on ~100 newly human-labeled job descriptions outside this 50-JD audit set to verify: (a) <strong>0%</strong> out-of-taxonomy tags, (b) net precision &ge; 92% and required recall gain without overfitting to these 8 aliases, and (c) zero false alias collisions (e.g., ensuring generic <code>API</code> is not forced to <code>REST APIs</code> on GraphQL/gRPC roles).</li>
+  <li><strong>Live Shadow-Run &amp; Match Monitoring:</strong> Run the gate in shadow mode on production JDs for 1 week, audit a random sample of newly normalized tags, and confirm improved student-to-role match click-through and application quality before full rollout.</li>
+</ol>
+
+<h3>Next Iteration Roadmap (After Fix A)</h3>
+<ul>
+  <li><strong>Fix B &mdash; Company-Name Masking &amp; Evidence-Span Grounding:</strong> Mask the <code>company</code> field at inference time and verify each predicted skill (or its alias) has a literal text span in the JD body to eliminate the remaining <strong>12 company hallucinations</strong>.</li>
+  <li><strong>Fix C &mdash; Required-Section Extraction Priority:</strong> Weight mandatory requirement clauses ahead of nice-to-have clauses during extraction/prompting to recover the remaining <strong>25 omitted required skills</strong>.</li>
+</ul>
+
+<div class="callout">
+  <strong>Reproducibility &amp; Tooling Disclosure:</strong> All counts and per-JD judgments are generated deterministically by <code>evaluate_tags.js</code> (Node.js) and stored in <code>labels.csv</code> and <code>summary_metrics.json</code>. An AI coding assistant (Antigravity / Gemini) was used to draft <code>evaluate_tags.js</code>, generate <code>labels.csv</code>, and format the reports; all rubric rules, error classifications, and counts were verified deterministically against the input CSVs.
+</div>
+
+<div class="page-break"></div>
+
+<h2>Appendix: Complete Per-JD Audit Table (JD001 &ndash; JD050)</h2>
+<p style="font-size:8pt; color:#475569;">Exact breakdown for all 50 job descriptions from <code>output/labels.csv</code>. Counts reflect <code>Right / Wrong / Missing</code> under the primary strict canonical rubric.</p>
+<table class="appendix-table">
+  <thead>
+    <tr>
+      <th style="width:6%;">ID</th>
+      <th style="width:15%;">Title</th>
+      <th style="width:13%;">Company</th>
+      <th class="num" style="width:3.5%;">R</th>
+      <th class="num" style="width:3.5%;">W</th>
+      <th class="num" style="width:3.5%;">M</th>
+      <th style="width:27.5%;">Wrong Tags &amp; Reasons</th>
+      <th style="width:28%;">Missing Required Skills &amp; Reasons</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="">
+    <td><code>JD001</code></td>
+    <td>Data Analyst Intern</td>
+    <td>Kite Learning</td>
+    <td class="num">3</td>
+    <td class="num err-num">1</td>
+    <td class="num ">0</td>
+    <td>Teamwork [out-of-taxonomy soft skill]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD002</code></td>
+    <td>Frontend Developer Intern</td>
+    <td>Orbit Logistics</td>
+    <td class="num">3</td>
+    <td class="num ">0</td>
+    <td class="num err-num">1</td>
+    <td><span class="muted">—</span></td>
+    <td>React [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD003</code></td>
+    <td>Backend Developer Intern</td>
+    <td>Vayu Mobility</td>
+    <td class="num">3</td>
+    <td class="num err-num">2</td>
+    <td class="num err-num">2</td>
+    <td>Node [non-canonical variant of Node.js]; Leadership [out-of-taxonomy soft skill]</td>
+    <td>Git [omitted from model_tags]; Node.js [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="">
+    <td><code>JD004</code></td>
+    <td>Content Writer Intern</td>
+    <td>Orbit Logistics</td>
+    <td class="num">4</td>
+    <td class="num err-num">1</td>
+    <td class="num ">0</td>
+    <td>SAP [company-stereotype hallucination: not in JD]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD005</code></td>
+    <td>Marketing Intern</td>
+    <td>Nimbus AI Labs</td>
+    <td class="num">5</td>
+    <td class="num err-num">1</td>
+    <td class="num ">0</td>
+    <td>Machine Learning [company-stereotype hallucination: not in JD]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="clean-row">
+    <td><code>JD006</code></td>
+    <td>UI/UX Design Intern</td>
+    <td>Kite Learning</td>
+    <td class="num">4</td>
+    <td class="num ">0</td>
+    <td class="num ">0</td>
+    <td><span class="muted">—</span></td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD007</code></td>
+    <td>Finance Intern</td>
+    <td>Lumen Cloud Systems</td>
+    <td class="num">3</td>
+    <td class="num err-num">2</td>
+    <td class="num err-num">1</td>
+    <td>Financial Modeling [non-canonical variant of Financial Modelling]; Kubernetes [company-stereotype hallucination: not in JD]</td>
+    <td>Financial Modelling [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="">
+    <td><code>JD008</code></td>
+    <td>Machine Learning Intern</td>
+    <td>Tarang Media</td>
+    <td class="num">4</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">1</td>
+    <td>Time Management [out-of-taxonomy soft skill]</td>
+    <td>Machine Learning [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD009</code></td>
+    <td>Customer Support Intern</td>
+    <td>Saffron Foods</td>
+    <td class="num">3</td>
+    <td class="num ">0</td>
+    <td class="num err-num">1</td>
+    <td><span class="muted">—</span></td>
+    <td>Microsoft Excel [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD010</code></td>
+    <td>HR Intern</td>
+    <td>Tarang Media</td>
+    <td class="num">1</td>
+    <td class="num ">0</td>
+    <td class="num err-num">2</td>
+    <td><span class="muted">—</span></td>
+    <td>HR Operations [omitted from model_tags]; Interviewing [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD011</code></td>
+    <td>Data Analyst Intern</td>
+    <td>Vayu Mobility</td>
+    <td class="num">6</td>
+    <td class="num err-num">1</td>
+    <td class="num ">0</td>
+    <td>Leadership [out-of-taxonomy soft skill]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD012</code></td>
+    <td>Frontend Developer Intern</td>
+    <td>Lumen Cloud Systems</td>
+    <td class="num">3</td>
+    <td class="num err-num">1</td>
+    <td class="num ">0</td>
+    <td>Kubernetes [company-stereotype hallucination: not in JD]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD013</code></td>
+    <td>Backend Developer Intern</td>
+    <td>Pebble Health</td>
+    <td class="num">1</td>
+    <td class="num err-num">2</td>
+    <td class="num err-num">2</td>
+    <td>Problem Solving [out-of-taxonomy soft skill]; Node [non-canonical variant of Node.js]</td>
+    <td>Node.js [tagged via non-canonical alias]; PostgreSQL [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD014</code></td>
+    <td>Content Writer Intern</td>
+    <td>Pebble Health</td>
+    <td class="num">2</td>
+    <td class="num ">0</td>
+    <td class="num err-num">1</td>
+    <td><span class="muted">—</span></td>
+    <td>Content Writing [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD015</code></td>
+    <td>Marketing Intern</td>
+    <td>Saffron Foods</td>
+    <td class="num">3</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">1</td>
+    <td>Leadership [out-of-taxonomy soft skill]</td>
+    <td>Canva [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD016</code></td>
+    <td>UI/UX Design Intern</td>
+    <td>Saffron Foods</td>
+    <td class="num">2</td>
+    <td class="num ">0</td>
+    <td class="num err-num">1</td>
+    <td><span class="muted">—</span></td>
+    <td>Figma [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD017</code></td>
+    <td>Finance Intern</td>
+    <td>Kosha Fintech</td>
+    <td class="num">2</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">1</td>
+    <td>Financial Modeling [non-canonical variant of Financial Modelling]</td>
+    <td>Financial Modelling [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="">
+    <td><code>JD018</code></td>
+    <td>Machine Learning Intern</td>
+    <td>Kosha Fintech</td>
+    <td class="num">4</td>
+    <td class="num err-num">1</td>
+    <td class="num ">0</td>
+    <td>Blockchain [company-stereotype hallucination: not in JD]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD019</code></td>
+    <td>Customer Support Intern</td>
+    <td>Tarang Media</td>
+    <td class="num">2</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">1</td>
+    <td>Teamwork [out-of-taxonomy soft skill]</td>
+    <td>Written English [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD020</code></td>
+    <td>HR Intern</td>
+    <td>Pebble Health</td>
+    <td class="num">2</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">1</td>
+    <td>Excel [non-canonical variant of Microsoft Excel]</td>
+    <td>Microsoft Excel [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="clean-row">
+    <td><code>JD021</code></td>
+    <td>Data Analyst Intern</td>
+    <td>Brightlane Retail</td>
+    <td class="num">4</td>
+    <td class="num ">0</td>
+    <td class="num ">0</td>
+    <td><span class="muted">—</span></td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD022</code></td>
+    <td>Frontend Developer Intern</td>
+    <td>Kite Learning</td>
+    <td class="num">4</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">2</td>
+    <td>JS [non-canonical variant of JavaScript]</td>
+    <td>HTML [omitted from model_tags]; JavaScript [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="">
+    <td><code>JD023</code></td>
+    <td>Backend Developer Intern</td>
+    <td>Pebble Health</td>
+    <td class="num">3</td>
+    <td class="num err-num">3</td>
+    <td class="num err-num">2</td>
+    <td>Node [non-canonical variant of Node.js]; API [non-canonical variant of REST APIs]; Communication [out-of-taxonomy soft skill]</td>
+    <td>Node.js [tagged via non-canonical alias]; REST APIs [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="clean-row">
+    <td><code>JD024</code></td>
+    <td>Content Writer Intern</td>
+    <td>Kosha Fintech</td>
+    <td class="num">3</td>
+    <td class="num ">0</td>
+    <td class="num ">0</td>
+    <td><span class="muted">—</span></td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD025</code></td>
+    <td>Marketing Intern</td>
+    <td>Lumen Cloud Systems</td>
+    <td class="num">3</td>
+    <td class="num err-num">2</td>
+    <td class="num ">0</td>
+    <td>Leadership [out-of-taxonomy soft skill]; Kubernetes [company-stereotype hallucination: not in JD]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD026</code></td>
+    <td>UI/UX Design Intern</td>
+    <td>Brightlane Retail</td>
+    <td class="num">3</td>
+    <td class="num err-num">1</td>
+    <td class="num ">0</td>
+    <td>Leadership [out-of-taxonomy soft skill]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD027</code></td>
+    <td>Finance Intern</td>
+    <td>Tarang Media</td>
+    <td class="num">1</td>
+    <td class="num err-num">2</td>
+    <td class="num err-num">3</td>
+    <td>Problem Solving [out-of-taxonomy soft skill]; Financial Modeling [non-canonical variant of Financial Modelling]</td>
+    <td>Accounting [omitted from model_tags]; Financial Modelling [tagged via non-canonical alias]; GST [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD028</code></td>
+    <td>Machine Learning Intern</td>
+    <td>Lumen Cloud Systems</td>
+    <td class="num">3</td>
+    <td class="num ">0</td>
+    <td class="num err-num">1</td>
+    <td><span class="muted">—</span></td>
+    <td>Machine Learning [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD029</code></td>
+    <td>Customer Support Intern</td>
+    <td>Kite Learning</td>
+    <td class="num">3</td>
+    <td class="num ">0</td>
+    <td class="num err-num">1</td>
+    <td><span class="muted">—</span></td>
+    <td>Zendesk [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD030</code></td>
+    <td>HR Intern</td>
+    <td>Kosha Fintech</td>
+    <td class="num">2</td>
+    <td class="num err-num">3</td>
+    <td class="num err-num">1</td>
+    <td>Excel [non-canonical variant of Microsoft Excel]; Blockchain [company-stereotype hallucination: not in JD]; Leadership [out-of-taxonomy soft skill]</td>
+    <td>Microsoft Excel [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="">
+    <td><code>JD031</code></td>
+    <td>Data Analyst Intern</td>
+    <td>Tarang Media</td>
+    <td class="num">3</td>
+    <td class="num err-num">2</td>
+    <td class="num err-num">1</td>
+    <td>Communication [out-of-taxonomy soft skill]; Excel [non-canonical variant of Microsoft Excel]</td>
+    <td>Microsoft Excel [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="clean-row">
+    <td><code>JD032</code></td>
+    <td>Frontend Developer Intern</td>
+    <td>Vayu Mobility</td>
+    <td class="num">4</td>
+    <td class="num ">0</td>
+    <td class="num ">0</td>
+    <td><span class="muted">—</span></td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD033</code></td>
+    <td>Backend Developer Intern</td>
+    <td>Saffron Foods</td>
+    <td class="num">3</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">1</td>
+    <td>Postgres [non-canonical variant of PostgreSQL]</td>
+    <td>PostgreSQL [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="clean-row">
+    <td><code>JD034</code></td>
+    <td>Content Writer Intern</td>
+    <td>Pebble Health</td>
+    <td class="num">4</td>
+    <td class="num ">0</td>
+    <td class="num ">0</td>
+    <td><span class="muted">—</span></td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD035</code></td>
+    <td>Marketing Intern</td>
+    <td>Kosha Fintech</td>
+    <td class="num">5</td>
+    <td class="num err-num">1</td>
+    <td class="num ">0</td>
+    <td>Blockchain [company-stereotype hallucination: not in JD]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="clean-row">
+    <td><code>JD036</code></td>
+    <td>UI/UX Design Intern</td>
+    <td>Tarang Media</td>
+    <td class="num">3</td>
+    <td class="num ">0</td>
+    <td class="num ">0</td>
+    <td><span class="muted">—</span></td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="clean-row">
+    <td><code>JD037</code></td>
+    <td>Finance Intern</td>
+    <td>Kite Learning</td>
+    <td class="num">3</td>
+    <td class="num ">0</td>
+    <td class="num ">0</td>
+    <td><span class="muted">—</span></td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="clean-row">
+    <td><code>JD038</code></td>
+    <td>Machine Learning Intern</td>
+    <td>Pebble Health</td>
+    <td class="num">6</td>
+    <td class="num ">0</td>
+    <td class="num ">0</td>
+    <td><span class="muted">—</span></td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD039</code></td>
+    <td>Customer Support Intern</td>
+    <td>Brightlane Retail</td>
+    <td class="num">4</td>
+    <td class="num err-num">1</td>
+    <td class="num ">0</td>
+    <td>Teamwork [out-of-taxonomy soft skill]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD040</code></td>
+    <td>HR Intern</td>
+    <td>Orbit Logistics</td>
+    <td class="num">4</td>
+    <td class="num err-num">2</td>
+    <td class="num ">0</td>
+    <td>Leadership [out-of-taxonomy soft skill]; SAP [company-stereotype hallucination: not in JD]</td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD041</code></td>
+    <td>Data Analyst Intern</td>
+    <td>Nimbus AI Labs</td>
+    <td class="num">2</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">1</td>
+    <td>Machine Learning [company-stereotype hallucination: not in JD]</td>
+    <td>Power BI [omitted from model_tags]</td>
+  </tr>
+<tr class="clean-row">
+    <td><code>JD042</code></td>
+    <td>Frontend Developer Intern</td>
+    <td>Vayu Mobility</td>
+    <td class="num">3</td>
+    <td class="num ">0</td>
+    <td class="num ">0</td>
+    <td><span class="muted">—</span></td>
+    <td><span class="muted">—</span></td>
+  </tr>
+<tr class="">
+    <td><code>JD043</code></td>
+    <td>Backend Developer Intern</td>
+    <td>Pebble Health</td>
+    <td class="num">1</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">3</td>
+    <td>Node [non-canonical variant of Node.js]</td>
+    <td>Node.js [tagged via non-canonical alias]; PostgreSQL [omitted from model_tags]; REST APIs [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD044</code></td>
+    <td>Content Writer Intern</td>
+    <td>Orbit Logistics</td>
+    <td class="num">3</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">1</td>
+    <td>SAP [company-stereotype hallucination: not in JD]</td>
+    <td>Copy Editing [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD045</code></td>
+    <td>Marketing Intern</td>
+    <td>Pebble Health</td>
+    <td class="num">1</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">2</td>
+    <td>Social Media [non-canonical variant of Social Media Marketing]</td>
+    <td>Copywriting [omitted from model_tags]; Social Media Marketing [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="">
+    <td><code>JD046</code></td>
+    <td>UI/UX Design Intern</td>
+    <td>Kite Learning</td>
+    <td class="num">3</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">2</td>
+    <td>Problem Solving [out-of-taxonomy soft skill]</td>
+    <td>Design Systems [omitted from model_tags]; Figma [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD047</code></td>
+    <td>Finance Intern</td>
+    <td>Orbit Logistics</td>
+    <td class="num">3</td>
+    <td class="num err-num">3</td>
+    <td class="num err-num">2</td>
+    <td>Excel [non-canonical variant of Microsoft Excel]; SAP [company-stereotype hallucination: not in JD]; Financial Modeling [non-canonical variant of Financial Modelling]</td>
+    <td>Financial Modelling [tagged via non-canonical alias]; Microsoft Excel [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="">
+    <td><code>JD048</code></td>
+    <td>Machine Learning Intern</td>
+    <td>Saffron Foods</td>
+    <td class="num">5</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">1</td>
+    <td>ML [non-canonical variant of Machine Learning]</td>
+    <td>Machine Learning [tagged via non-canonical alias]</td>
+  </tr>
+<tr class="">
+    <td><code>JD049</code></td>
+    <td>Customer Support Intern</td>
+    <td>Pebble Health</td>
+    <td class="num">2</td>
+    <td class="num ">0</td>
+    <td class="num err-num">2</td>
+    <td><span class="muted">—</span></td>
+    <td>Customer Support [omitted from model_tags]; Microsoft Excel [omitted from model_tags]</td>
+  </tr>
+<tr class="">
+    <td><code>JD050</code></td>
+    <td>HR Intern</td>
+    <td>Vayu Mobility</td>
+    <td class="num">3</td>
+    <td class="num err-num">1</td>
+    <td class="num err-num">1</td>
+    <td>Excel [non-canonical variant of Microsoft Excel]</td>
+    <td>Microsoft Excel [tagged via non-canonical alias]</td>
+  </tr>
+  </tbody>
+</table>
+
+</body>
+</html>

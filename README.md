@@ -16,9 +16,12 @@ job-tag-audit/
 │   ├── summary_metrics.json          # Aggregate counts, breakdowns, sensitivity checks, Fix A simulation
 │   ├── writeup.md                    # One-page audit report (Markdown)
 │   ├── writeup.html                  # Styled HTML source for the one-page report
-│   └── writeup.pdf                   # One-page audit report (PDF)
+│   ├── writeup.pdf                   # One-page audit report (PDF)
+│   ├── detailed-audit-report.html    # Styled HTML source for the 5-page detailed report
+│   └── detailed-audit-report.pdf     # Full 5-page detailed audit report & 50-JD appendix
 ├── submission/                       # Clean submission bundle mirroring deliverables
 │   ├── data/
+│   ├── detailed-audit-report.pdf
 │   ├── evaluate_tags.js
 │   ├── labels.csv
 │   ├── README.md
