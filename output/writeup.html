@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skill Tagging Quality Audit</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.34in 0.45in;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: #1a202c;
+    font-size: 8.85pt;
+    line-height: 1.29;
+    margin: 0;
+  }
+  .header {
+    border-bottom: 2px solid #1e3a8a;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .header h1 {
+    font-size: 13.5pt;
+    margin: 0;
+    color: #1e3a8a;
+    letter-spacing: -0.2px;
+  }
+  .header .meta {
+    font-size: 8.1pt;
+    color: #475569;
+    font-weight: 600;
+  }
+  h2 {
+    font-size: 9.6pt;
+    color: #1e3a8a;
+    margin: 6px 0 3px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-left: 3px solid #2563eb;
+    padding-left: 6px;
+  }
+  p { margin: 0 0 3px 0; }
+  ul { margin: 2px 0 4px 0; padding-left: 15px; }
+  li { margin-bottom: 2px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.1pt;
+    background: #f1f5f9;
+    padding: 0.5px 3px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 4px 0 5px 0;
+  }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 4px 7px;
+  }
+  .kpi .val {
+    font-size: 12.2pt;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+  .kpi .sub {
+    font-size: 7.6pt;
+    color: #475569;
+    margin-top: 1.5px;
+  }
+  .kpi.warn .val { color: #b91c1c; }
+  .kpi.good .val { color: #1d4ed8; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3px 0 4px 0;
+    font-size: 8.2pt;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 2.8px 5px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-weight: 600;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .note {
+    font-size: 8.1pt;
+    color: #334155;
+    background: #f8fafc;
+    border-left: 2.5px solid #94a3b8;
+    padding: 3.5px 7px;
+    margin: 4px 0 6px 0;
+  }
+  .fix-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 3px solid #16a34a;
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-top: 4px;
+  }
+  .fix-box p { margin-bottom: 3px; }
+  .fix-box p:last-child { margin-bottom: 0; }
+  .footer {
+    margin-top: 6px;
+    font-size: 7.5pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Skill Tagging Quality Audit</h1>
+  <div class="meta">Scope: All 50 JDs &middot; 200 Model Tags &middot; 54-Skill Taxonomy</div>
+</div>
+
+<h2>1. Check Design (Evaluation Rules)</h2>
+<p>I audited all <strong>50 / 50</strong> job descriptions (177 required skills, 50 nice-to-have skills, 200 emitted tags) against <code>skill-list.csv</code>:</p>
+<ul>
+  <li><strong>Right vs. Wrong:</strong> A model tag is <strong>Right</strong> iff it matches an exact canonical entry in <code>skill-list.csv</code> <em>and</em> is explicitly requested in the JD text. Any tag outside <code>skill-list.csv</code> or unsupported by the JD text is <strong>Wrong</strong>.</li>
+  <li><strong>Missed Skill:</strong> An explicitly <strong>required</strong> canonical skill in the JD that does not appear verbatim in <code>model_tags</code>.</li>
+  <li><strong>Synonyms &amp; Spelling Variants:</strong> Marked <strong>Wrong</strong> (non-canonical) and counted as <strong>Missing</strong> under the canonical skill, because matching uses exact <code>skill-list.csv</code> IDs (e.g., <code>Excel</code> fails to match <code>Microsoft Excel</code>; <code>Financial Modeling</code> fails to match <code>Financial Modelling</code>).</li>
+  <li><strong>Nice-to-Have Skills</strong> (<em>&ldquo;Bonus if&hellip;&rdquo;</em>, <em>&ldquo;Nice to have:&rdquo;</em>, <em>&ldquo;is a plus, not a must&rdquo;</em>): Treated asymmetrically&mdash;<strong>Right</strong> if tagged canonically (grounded in the JD), and <strong>not counted as Missing</strong> if omitted (candidates lacking a bonus skill can still do the role).</li>
+</ul>
+
+<h2>2. Audit Numbers</h2>
+<div class="kpi-strip">
+  <div class="kpi good"><div class="val">77.0%</div><div class="sub"><strong>154 / 200</strong> tags right<br>(134 req + 20 nice-to-have)</div></div>
+  <div class="kpi warn"><div class="val">23.0%</div><div class="sub"><strong>46 / 200</strong> tags wrong<br>(18 syn + 16 soft + 12 halluc.)</div></div>
+  <div class="kpi warn"><div class="val">24.3%</div><div class="sub"><strong>43 / 177</strong> req. skills missed<br>(18 syn-replaced + 25 omitted)</div></div>
+  <div class="kpi"><div class="val">18.0%</div><div class="sub"><strong>9 / 50</strong> error-free JDs<br>(33 w/ wrong; 30 w/ missed)</div></div>
+</div>
+
+<table>
+  <thead>
+    <tr><th>Metric / Breakdown</th><th class="num">Count</th><th class="num">Rate</th><th>Details</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Right tags</strong> (Precision)</td><td class="num">154 / 200</td><td class="num">77.0%</td><td>134 required skills + 20 explicit nice-to-have skills (30 nice-to-haves omitted, not penalized)</td></tr>
+    <tr><td><strong>Wrong tags</strong> (Error rate)</td><td class="num">46 / 200</td><td class="num">23.0%</td><td>18 unnormalized synonyms + 16 out-of-taxonomy soft skills + 12 company hallucinations</td></tr>
+    <tr><td><strong>Missed required skills</strong></td><td class="num">43 / 177</td><td class="num">24.3%</td><td>75.7% required recall (134/177); 18 missed via synonym drift + 25 completely omitted</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>Sensitivity check:</strong> Forgiving synonyms lifts precision to <strong>86.0%</strong> (172/200) and cuts required misses to <strong>14.1%</strong> (25/177). Conversely, marking nice-to-have tags wrong drops precision to <strong>67.0%</strong> (134/200); requiring nice-to-haves raises miss rate to <strong>32.2%</strong> (73/227).
+</div>
+
+<h2>3. Three Failure Patterns</h2>
+<ul>
+  <li><strong>1. Taxonomy &amp; Normalization Drift (34 / 46 wrong tags = 73.9%; drives 18 / 43 misses):</strong>
+    <em>Unnormalized synonyms/spellings (18):</em> <code>Node</code> &rarr; <code>Node.js</code> (<code>JD003</code>, <code>JD013</code>), <code>Excel</code> &rarr; <code>Microsoft Excel</code> (<code>JD020</code>, <code>JD030</code>), <code>Financial Modeling</code> &rarr; <code>Financial Modelling</code> (<code>JD007</code>, <code>JD047</code>), plus <code>JS</code> (<code>JD022</code>), <code>API</code> (<code>JD023</code>), <code>Postgres</code> (<code>JD033</code>), <code>Social Media</code> (<code>JD045</code>), <code>ML</code> (<code>JD048</code>).
+    <em>Out-of-taxonomy soft skills (16):</em> Invents <code>Leadership</code> (<code>JD003</code>, <code>JD011</code>, <code>JD040</code>), <code>Teamwork</code> (<code>JD001</code>, <code>JD019</code>), <code>Problem Solving</code> (<code>JD013</code>, <code>JD046</code>), <code>Communication</code> (<code>JD023</code>, <code>JD031</code>), and <code>Time Management</code> (<code>JD008</code>)&mdash;none exist in <code>skill-list.csv</code>.</li>
+  <li><strong>2. Company-Name Stereotype Hallucinations (12 / 46 wrong tags = 26.1%):</strong>
+    Leaks employer-name priors into tags unrelated to the role and absent from the JD: <code>Orbit Logistics</code> &rarr; <code>SAP</code> (<code>JD004</code> Content Writer, <code>JD040</code> HR, <code>JD044</code> Content Writer), <code>Lumen Cloud Systems</code> &rarr; <code>Kubernetes</code> (<code>JD007</code> Finance, <code>JD025</code> Marketing), <code>Kosha Fintech</code> &rarr; <code>Blockchain</code> (<code>JD018</code> ML, <code>JD030</code> HR), <code>Nimbus AI Labs</code> &rarr; <code>Machine Learning</code> (<code>JD005</code> Marketing, <code>JD041</code> Data Analyst). Because all 12 are valid <code>skill-list.csv</code> entries, a plain whitelist passes them.</li>
+  <li><strong>3. Required-Skill Omissions &amp; Priority Drift (25 / 43 misses = 58.1% of misses, across 20 JDs):</strong>
+    Drops core required skills verbatim in the JD while often keeping an optional nice-to-have or hallucinated tag: <code>JD010</code> omits <code>Interviewing</code> &amp; <code>HR Operations</code>; <code>JD043</code> omits <code>REST APIs</code> &amp; <code>PostgreSQL</code> while tagging nice-to-have <code>Git</code>; <code>JD046</code> omits <code>Design Systems</code> &amp; <code>Figma</code> while tagging nice-to-have <code>Wireframing</code> &amp; <code>Problem Solving</code>; <code>JD049</code> omits <code>Customer Support</code> &amp; <code>Microsoft Excel</code> while keeping <code>Zendesk</code>.</li>
+</ul>
+
+<h2>4. Recommended First Fix &amp; How to Verify</h2>
+<div class="fix-box">
+  <p><strong>First Change:</strong> Add a deterministic <strong>Canonical Taxonomy Gate + Alias Normalizer</strong> on model outputs&mdash;mapping known aliases (<code>Excel</code>&rarr;<code>Microsoft Excel</code>, <code>Node</code>&rarr;<code>Node.js</code>, <code>Financial Modeling</code>&rarr;<code>Financial Modelling</code>, <code>JS</code>&rarr;<code>JavaScript</code>, <code>Postgres</code>&rarr;<code>PostgreSQL</code>, <code>ML</code>&rarr;<code>Machine Learning</code>, <code>Social Media</code>&rarr;<code>Social Media Marketing</code>, <code>API</code>&rarr;<code>REST APIs</code>) and rejecting any tag not in <code>skill-list.csv</code>.</p>
+  <p><strong>Why First:</strong> Ships in hours with zero retraining risk and fixes the largest share of errors at once: on this 50-JD audit it eliminates <strong>73.9% of wrong tags (34/46)</strong> and <strong>41.9% of missed required skills (18/43)</strong>, lifting precision from <strong>77.0% to 93.5% (172/184)</strong> and required recall from <strong>75.7% to 85.9% (152/177)</strong>. <em>(Next step: mask <code>company</code> + add JD evidence-span checks to remove the remaining 12 hallucinations and 25 omissions.)</em></p>
+  <p><strong>How to Check It Worked:</strong> (1) Test on a <strong>fresh held-out set</strong> (~100 human-labeled JDs outside these 50) to verify 0% out-of-taxonomy tags, net precision/recall gains, and no false alias collisions (e.g., <code>API</code> mapping to <code>REST APIs</code> on non-REST roles); (2) shadow-run on live JDs and confirm improved student match click-through before full rollout.</p>
+</div>
+
+<div class="footer">
+  Artifacts: <code>labels.csv</code> (per-JD judgments for all 50 JDs) &middot; <code>evaluate_tags.js</code> (reproducible audit script).
+</div>
+</body>
+</html>
