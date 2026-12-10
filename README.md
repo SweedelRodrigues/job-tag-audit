@@ -8,6 +8,11 @@ A reproducible quality audit of model-generated skill tags across **50 job descr
 
 ```text
 job-tag-audit/
+├── assets/                           # Output screenshots embedded in README
+│   ├── cli-output.png
+│   ├── detailed-report-preview.png
+│   ├── labels-preview.png
+│   └── writeup-preview.png
 ├── data/
 │   ├── job-descriptions-tagged.csv   # 50 JDs with title, company, description, and model_tags
 │   └── skill-list.csv                # 54 canonical skills allowed for matching
@@ -100,6 +105,22 @@ This reads `data/skill-list.csv` and `data/job-descriptions-tagged.csv`, prints 
 - `output/summary_metrics.json` — full metrics, error breakdowns, sensitivity comparisons, and simulated Fix A numbers
 
 *(You can also run `node evaluate_tags.js` inside `submission/`.)*
+
+---
+
+## Output Screenshots
+
+### 1. Audit Script CLI Summary (`node evaluate_tags.js`)
+![Audit CLI Output](assets/cli-output.png)
+
+### 2. Per-JD Evaluation Labels (`output/labels.csv`)
+![Per-JD Labels Table Preview](assets/labels-preview.png)
+
+### 3. One-Page Executive Write-Up (`output/writeup.pdf`)
+![One-Page Write-Up Preview](assets/writeup-preview.png)
+
+### 4. Detailed Audit Report (`output/detailed-audit-report.pdf`)
+![Detailed Audit Report Preview](assets/detailed-report-preview.png)
 
 ---
 
