@@ -1,0 +1,424 @@
+{
+  "total_jds": 50,
+  "total_model_tags": 200,
+  "right_tags": 154,
+  "right_required": 134,
+  "right_nice_to_have": 20,
+  "wrong_tags": 46,
+  "wrong_breakdown": {
+    "synonym_or_spelling_variant": 18,
+    "out_of_taxonomy_soft_skill": 16,
+    "company_name_hallucination": 12
+  },
+  "total_required_skills": 177,
+  "matched_required_canonical": 134,
+  "missed_required_skills": 43,
+  "missed_breakdown": {
+    "replaced_by_noncanonical_synonym": 18,
+    "completely_omitted": 25
+  },
+  "total_nice_to_have_skills": 50,
+  "tagged_nice_to_have": 20,
+  "omitted_nice_to_have": 30,
+  "jds_with_zero_errors": 9,
+  "jds_with_wrong_tags": 33,
+  "jds_with_missing_required": 30,
+  "examples": {
+    "synonyms": [
+      {
+        "jd_id": "JD003",
+        "tag": "Node",
+        "canonical": "Node.js"
+      },
+      {
+        "jd_id": "JD007",
+        "tag": "Financial Modeling",
+        "canonical": "Financial Modelling"
+      },
+      {
+        "jd_id": "JD013",
+        "tag": "Node",
+        "canonical": "Node.js"
+      },
+      {
+        "jd_id": "JD017",
+        "tag": "Financial Modeling",
+        "canonical": "Financial Modelling"
+      },
+      {
+        "jd_id": "JD020",
+        "tag": "Excel",
+        "canonical": "Microsoft Excel"
+      },
+      {
+        "jd_id": "JD022",
+        "tag": "JS",
+        "canonical": "JavaScript"
+      },
+      {
+        "jd_id": "JD023",
+        "tag": "Node",
+        "canonical": "Node.js"
+      },
+      {
+        "jd_id": "JD023",
+        "tag": "API",
+        "canonical": "REST APIs"
+      },
+      {
+        "jd_id": "JD027",
+        "tag": "Financial Modeling",
+        "canonical": "Financial Modelling"
+      },
+      {
+        "jd_id": "JD030",
+        "tag": "Excel",
+        "canonical": "Microsoft Excel"
+      },
+      {
+        "jd_id": "JD031",
+        "tag": "Excel",
+        "canonical": "Microsoft Excel"
+      },
+      {
+        "jd_id": "JD033",
+        "tag": "Postgres",
+        "canonical": "PostgreSQL"
+      },
+      {
+        "jd_id": "JD043",
+        "tag": "Node",
+        "canonical": "Node.js"
+      },
+      {
+        "jd_id": "JD045",
+        "tag": "Social Media",
+        "canonical": "Social Media Marketing"
+      },
+      {
+        "jd_id": "JD047",
+        "tag": "Excel",
+        "canonical": "Microsoft Excel"
+      },
+      {
+        "jd_id": "JD047",
+        "tag": "Financial Modeling",
+        "canonical": "Financial Modelling"
+      },
+      {
+        "jd_id": "JD048",
+        "tag": "ML",
+        "canonical": "Machine Learning"
+      },
+      {
+        "jd_id": "JD050",
+        "tag": "Excel",
+        "canonical": "Microsoft Excel"
+      }
+    ],
+    "soft_skills": [
+      {
+        "jd_id": "JD001",
+        "tag": "Teamwork"
+      },
+      {
+        "jd_id": "JD003",
+        "tag": "Leadership"
+      },
+      {
+        "jd_id": "JD008",
+        "tag": "Time Management"
+      },
+      {
+        "jd_id": "JD011",
+        "tag": "Leadership"
+      },
+      {
+        "jd_id": "JD013",
+        "tag": "Problem Solving"
+      },
+      {
+        "jd_id": "JD015",
+        "tag": "Leadership"
+      },
+      {
+        "jd_id": "JD019",
+        "tag": "Teamwork"
+      },
+      {
+        "jd_id": "JD023",
+        "tag": "Communication"
+      },
+      {
+        "jd_id": "JD025",
+        "tag": "Leadership"
+      },
+      {
+        "jd_id": "JD026",
+        "tag": "Leadership"
+      },
+      {
+        "jd_id": "JD027",
+        "tag": "Problem Solving"
+      },
+      {
+        "jd_id": "JD030",
+        "tag": "Leadership"
+      },
+      {
+        "jd_id": "JD031",
+        "tag": "Communication"
+      },
+      {
+        "jd_id": "JD039",
+        "tag": "Teamwork"
+      },
+      {
+        "jd_id": "JD040",
+        "tag": "Leadership"
+      },
+      {
+        "jd_id": "JD046",
+        "tag": "Problem Solving"
+      }
+    ],
+    "company_hallucinations": [
+      {
+        "jd_id": "JD004",
+        "company": "Orbit Logistics",
+        "title": "Content Writer Intern",
+        "tag": "SAP"
+      },
+      {
+        "jd_id": "JD005",
+        "company": "Nimbus AI Labs",
+        "title": "Marketing Intern",
+        "tag": "Machine Learning"
+      },
+      {
+        "jd_id": "JD007",
+        "company": "Lumen Cloud Systems",
+        "title": "Finance Intern",
+        "tag": "Kubernetes"
+      },
+      {
+        "jd_id": "JD012",
+        "company": "Lumen Cloud Systems",
+        "title": "Frontend Developer Intern",
+        "tag": "Kubernetes"
+      },
+      {
+        "jd_id": "JD018",
+        "company": "Kosha Fintech",
+        "title": "Machine Learning Intern",
+        "tag": "Blockchain"
+      },
+      {
+        "jd_id": "JD025",
+        "company": "Lumen Cloud Systems",
+        "title": "Marketing Intern",
+        "tag": "Kubernetes"
+      },
+      {
+        "jd_id": "JD030",
+        "company": "Kosha Fintech",
+        "title": "HR Intern",
+        "tag": "Blockchain"
+      },
+      {
+        "jd_id": "JD035",
+        "company": "Kosha Fintech",
+        "title": "Marketing Intern",
+        "tag": "Blockchain"
+      },
+      {
+        "jd_id": "JD040",
+        "company": "Orbit Logistics",
+        "title": "HR Intern",
+        "tag": "SAP"
+      },
+      {
+        "jd_id": "JD041",
+        "company": "Nimbus AI Labs",
+        "title": "Data Analyst Intern",
+        "tag": "Machine Learning"
+      },
+      {
+        "jd_id": "JD044",
+        "company": "Orbit Logistics",
+        "title": "Content Writer Intern",
+        "tag": "SAP"
+      },
+      {
+        "jd_id": "JD047",
+        "company": "Orbit Logistics",
+        "title": "Finance Intern",
+        "tag": "SAP"
+      }
+    ],
+    "omissions": [
+      {
+        "jd_id": "JD002",
+        "title": "Frontend Developer Intern",
+        "omitted": "React"
+      },
+      {
+        "jd_id": "JD003",
+        "title": "Backend Developer Intern",
+        "omitted": "Git"
+      },
+      {
+        "jd_id": "JD008",
+        "title": "Machine Learning Intern",
+        "omitted": "Machine Learning"
+      },
+      {
+        "jd_id": "JD009",
+        "title": "Customer Support Intern",
+        "omitted": "Microsoft Excel"
+      },
+      {
+        "jd_id": "JD010",
+        "title": "HR Intern",
+        "omitted": "HR Operations"
+      },
+      {
+        "jd_id": "JD010",
+        "title": "HR Intern",
+        "omitted": "Interviewing"
+      },
+      {
+        "jd_id": "JD013",
+        "title": "Backend Developer Intern",
+        "omitted": "PostgreSQL"
+      },
+      {
+        "jd_id": "JD014",
+        "title": "Content Writer Intern",
+        "omitted": "Content Writing"
+      },
+      {
+        "jd_id": "JD015",
+        "title": "Marketing Intern",
+        "omitted": "Canva"
+      },
+      {
+        "jd_id": "JD016",
+        "title": "UI/UX Design Intern",
+        "omitted": "Figma"
+      },
+      {
+        "jd_id": "JD019",
+        "title": "Customer Support Intern",
+        "omitted": "Written English"
+      },
+      {
+        "jd_id": "JD022",
+        "title": "Frontend Developer Intern",
+        "omitted": "HTML"
+      },
+      {
+        "jd_id": "JD027",
+        "title": "Finance Intern",
+        "omitted": "Accounting"
+      },
+      {
+        "jd_id": "JD027",
+        "title": "Finance Intern",
+        "omitted": "GST"
+      },
+      {
+        "jd_id": "JD028",
+        "title": "Machine Learning Intern",
+        "omitted": "Machine Learning"
+      },
+      {
+        "jd_id": "JD029",
+        "title": "Customer Support Intern",
+        "omitted": "Zendesk"
+      },
+      {
+        "jd_id": "JD041",
+        "title": "Data Analyst Intern",
+        "omitted": "Power BI"
+      },
+      {
+        "jd_id": "JD043",
+        "title": "Backend Developer Intern",
+        "omitted": "PostgreSQL"
+      },
+      {
+        "jd_id": "JD043",
+        "title": "Backend Developer Intern",
+        "omitted": "REST APIs"
+      },
+      {
+        "jd_id": "JD044",
+        "title": "Content Writer Intern",
+        "omitted": "Copy Editing"
+      },
+      {
+        "jd_id": "JD045",
+        "title": "Marketing Intern",
+        "omitted": "Copywriting"
+      },
+      {
+        "jd_id": "JD046",
+        "title": "UI/UX Design Intern",
+        "omitted": "Design Systems"
+      },
+      {
+        "jd_id": "JD046",
+        "title": "UI/UX Design Intern",
+        "omitted": "Figma"
+      },
+      {
+        "jd_id": "JD049",
+        "title": "Customer Support Intern",
+        "omitted": "Customer Support"
+      },
+      {
+        "jd_id": "JD049",
+        "title": "Customer Support Intern",
+        "omitted": "Microsoft Excel"
+      }
+    ]
+  },
+  "primary_rates": {
+    "tag_precision_pct": 77,
+    "tag_error_rate_pct": 23,
+    "required_recall_pct": 75.7,
+    "required_miss_rate_pct": 24.3
+  },
+  "sensitivity": {
+    "lenient_synonyms_accepted": {
+      "right_tags": 172,
+      "wrong_tags": 28,
+      "precision_pct": 86,
+      "missed_required": 25,
+      "required_miss_rate_pct": 14.1
+    },
+    "strict_required_only_nice_wrong": {
+      "right_tags": 134,
+      "wrong_tags": 66,
+      "precision_pct": 67,
+      "missed_required": 43,
+      "required_miss_rate_pct": 24.3
+    },
+    "all_mentioned_required_plus_nice": {
+      "total_target_skills": 227,
+      "missed_skills": 73,
+      "miss_rate_pct": 32.2
+    }
+  },
+  "simulated_fix_a": {
+    "total_output_tags": 184,
+    "right_tags": 172,
+    "wrong_tags": 12,
+    "precision_pct": 93.5,
+    "matched_required": 152,
+    "missed_required": 25,
+    "required_recall_pct": 85.9,
+    "required_miss_rate_pct": 14.1
+  }
+}
