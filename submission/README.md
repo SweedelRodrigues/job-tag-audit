@@ -7,6 +7,7 @@ A reproducible quality audit of model-generated skill tags across **50 job descr
 ## Contents
 
 - `writeup.pdf` / `writeup.md` — One-page audit report covering evaluation rules, aggregate counts and rates across all 50 JDs, three failure patterns with `jd_id` examples, and the recommended first fix with verification plan.
+- `detailed-audit-report.pdf` — Expanded 5-page monochrome audit report with complete error breakdowns, Fix A before/after simulation, verification roadmap, and full 50-JD appendix (`JD001`–`JD050`).
 - `labels.csv` — Per-JD evaluation table for all 50 job descriptions (`jd_id`, `title`, `company`, `required_skills`, `nice_to_have_skills`, `model_tags`, `right_tags`, `wrong_tags`, `missing_tags`, `wrong_tag_reasons`, `missing_tag_reasons`, `omitted_nice_to_have`, and exact counts).
 - `evaluate_tags.js` — Reproducible Node.js script (built-in `fs` and `path` only; no external dependencies) that parses `data/skill-list.csv` and `data/job-descriptions-tagged.csv`, applies the rubric, and writes `output/labels.csv` and `output/summary_metrics.json`.
 - `data/` — Original input datasets (`skill-list.csv`, `job-descriptions-tagged.csv`).
@@ -32,8 +33,26 @@ A reproducible quality audit of model-generated skill tags across **50 job descr
 | **Required-Skill Miss Rate** | **24.3%** | **43 / 177** | 18 replaced by non-canonical synonyms + 25 completely omitted |
 | **Error-Free JDs** | **18.0%** | **9 / 50** | 33 JDs have ≥1 wrong tag; 30 JDs miss ≥1 required skill |
 
-- **Three Failure Patterns:** (1) Taxonomy & Normalization Drift (`34 / 46` wrong tags = `73.9%`; causes `18 / 43` misses), (2) Company-Name Stereotype Hallucinations (`12 / 46` wrong tags = `26.1%`), (3) Required-Skill Omissions & Priority Drift (`25 / 43` misses = `58.1%` of misses).
-- **Recommended First Fix (Canonical Taxonomy Gate + Alias Normalizer):** Eliminates **73.9% of wrong tags (`34 / 46`)** and **41.9% of missed required skills (`18 / 43`)** on this dataset, raising precision to **93.5% (`172 / 184`)** and required recall to **85.9% (`152 / 177`)**.
+### Sensitivity Checks
+- **If synonyms were accepted as valid:** Precision rises to **86.0%** (`172 / 200`) and required miss rate drops to **14.1%** (`25 / 177`).
+- **If nice-to-have tags were penalized as wrong:** Precision drops to **67.0%** (`134 / 200`).
+- **If nice-to-have skills were mandatory:** Overall miss rate rises to **32.2%** (`73 / 227`, including `30` omitted nice-to-haves).
+
+---
+
+## Three Failure Patterns
+
+1. **Taxonomy & Normalization Drift (`34 / 46` wrong tags = `73.9%`; causes `18 / 43` misses):** 18 unnormalized synonyms/spellings (`Node`, `Excel`, `Financial Modeling`, `JS`, `API`, `Postgres`, `Social Media`, `ML`) and 16 out-of-taxonomy soft skills (`Leadership`, `Teamwork`, `Problem Solving`, `Communication`, `Time Management`).
+2. **Company-Name Stereotype Hallucinations (`12 / 46` wrong tags = `26.1%`):** Employer priors leaked into unrelated roles (`Orbit Logistics` → `SAP`, `Lumen Cloud Systems` → `Kubernetes`, `Kosha Fintech` → `Blockchain`, `Nimbus AI Labs` → `Machine Learning`).
+3. **Required-Skill Omissions & Priority Drift (`25 / 43` misses = `58.1%` of misses, across `20` JDs):** Drops core required skills explicitly written in the JD (e.g., `JD010`, `JD043`, `JD046`, `JD049`).
+
+---
+
+## Recommended First Fix & Verification
+
+- **First Change:** Deterministic **Canonical Taxonomy Gate + Alias Normalizer** after model inference.
+- **Simulated Impact:** Eliminates **73.9% of wrong tags (`34 / 46`)** and **41.9% of missed required skills (`18 / 43`)**, lifting precision from **77.0% to 93.5% (`172 / 184`)** and required recall from **75.7% to 85.9% (`152 / 177`)**.
+- **Verification:** Evaluate on a fresh ~100-JD human-labeled held-out set (checking 0% out-of-taxonomy tags and no alias collisions) followed by a 1-week live shadow-run monitoring student match click-through.
 
 ---
 
@@ -48,4 +67,4 @@ node evaluate_tags.js
 ---
 
 ## Tooling Note
-An AI coding assistant (Antigravity / Gemini) was used to draft `evaluate_tags.js`, generate `labels.csv`, and format the one-page write-up (`writeup.md` / `writeup.pdf`). All rubric decisions, failure classifications, and counts were verified deterministically against the input CSVs.
+An AI coding assistant (Antigravity / Gemini) was used to draft `evaluate_tags.js`, generate `labels.csv`, format the reports (`writeup.md`, `writeup.pdf`, `detailed-audit-report.pdf`), and draft `README.md`. All rubric decisions, failure classifications, and counts were verified deterministically against the input CSVs.

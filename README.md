@@ -2,6 +2,13 @@
 
 A reproducible quality audit of model-generated skill tags across **50 job descriptions** (`200` model tags, `177` required skills, `50` nice-to-have skills) evaluated against a **54-skill canonical taxonomy** (`data/skill-list.csv`).
 
+### Quick Links
+- **1-Page Executive Write-Up:** [output/writeup.pdf](output/writeup.pdf) ([Markdown](output/writeup.md))
+- **Detailed 5-Page Report & 50-JD Appendix:** [output/detailed-audit-report.pdf](output/detailed-audit-report.pdf)
+- **Per-JD Labels (All 50 JDs):** [output/labels.csv](output/labels.csv)
+- **Aggregate Metrics JSON:** [output/summary_metrics.json](output/summary_metrics.json)
+- **Audit Script:** [evaluate_tags.js](evaluate_tags.js)
+
 ---
 
 ## Repository Structure
@@ -81,7 +88,18 @@ All **50 / 50** job descriptions were audited deterministically against `data/sk
 ## Recommended First Fix & Verification
 
 - **First Change:** Insert a deterministic **Canonical Taxonomy Gate + Alias Normalizer** post-processing step on model outputs—mapping known aliases (`Excel` → `Microsoft Excel`, `Node` → `Node.js`, `Financial Modeling` → `Financial Modelling`, `JS` → `JavaScript`, `Postgres` → `PostgreSQL`, `ML` → `Machine Learning`, `Social Media` → `Social Media Marketing`, `API` → `REST APIs`) and rejecting any tag absent from `skill-list.csv`.
-- **Simulated Impact on This 50-JD Audit:** Eliminates **73.9% of wrong tags (`34 / 46`)** and **41.9% of missed required skills (`18 / 43`)**, lifting precision from **77.0% to 93.5% (`172 / 184`)** and required recall from **75.7% to 85.9% (`152 / 177`)** with zero model retraining. *(Next iteration: mask `company` and enforce JD evidence-span checks for the remaining 12 hallucinations and 25 omissions.)*
+- **Simulated Impact on This 50-JD Audit:** Eliminates **73.9% of wrong tags (`34 / 46`)** and **41.9% of missed required skills (`18 / 43`)** with zero model retraining *(next iteration: mask `company` and enforce JD evidence-span checks for the remaining 12 hallucinations and 25 omissions)*.
+
+| Metric | Baseline | After Fix A (Simulated) | Net Change |
+|---|---:|---:|---:|
+| **Total Emitted Tags** | 200 | 184 | -16 out-of-taxonomy soft skills |
+| **Right Tags** | 154 | 172 | +18 aliases recovered |
+| **Wrong Tags** | 46 | 12 | -34 (-73.9% errors) |
+| **Tag Precision** | **77.0%** | **93.5%** | **+16.5 pp** |
+| **Matched Required Skills** | 134 / 177 | 152 / 177 | +18 matched |
+| **Missed Required Skills** | 43 / 177 | 25 / 177 | -18 (-41.9% misses) |
+| **Required-Skill Recall** | **75.7%** | **85.9%** | **+10.2 pp** |
+
 - **Verification Plan:**
   1. Evaluate on a **fresh held-out set** (~100 human-labeled JDs outside these 50) to confirm 0% out-of-taxonomy tags, net precision/recall improvement, and no false alias collisions (e.g., `API` → `REST APIs` on non-REST roles).
   2. Shadow-run on live JDs and monitor student-to-role match click-through before full rollout.
@@ -125,4 +143,4 @@ This reads `data/skill-list.csv` and `data/job-descriptions-tagged.csv`, prints 
 ---
 
 ## Tooling Note
-An AI coding assistant (Antigravity / Gemini) was used to draft `evaluate_tags.js`, generate `labels.csv`, and format the one-page write-up (`writeup.md` / `writeup.pdf`). All rubric decisions, failure classifications, and counts were verified deterministically against the input CSVs.
+An AI coding assistant (Antigravity / Gemini) was used to draft `evaluate_tags.js`, generate `labels.csv` and `summary_metrics.json`, format the reports (`writeup.md`, `writeup.pdf`, `detailed-audit-report.pdf`), and draft `README.md`. All evaluation rules, failure classifications, and counts were reviewed and verified deterministically against the input CSVs.
