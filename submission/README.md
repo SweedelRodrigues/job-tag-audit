@@ -9,7 +9,8 @@ A reproducible quality audit of model-generated skill tags across **50 job descr
 - `writeup.pdf` / `writeup.md` — One-page audit report covering evaluation rules, aggregate counts and rates across all 50 JDs, three failure patterns with `jd_id` examples, and the recommended first fix with verification plan.
 - `detailed-audit-report.pdf` — Expanded 5-page monochrome audit report with complete error breakdowns, Fix A before/after simulation, verification roadmap, and full 50-JD appendix (`JD001`–`JD050`).
 - `labels.csv` — Per-JD evaluation table for all 50 job descriptions (`jd_id`, `title`, `company`, `required_skills`, `nice_to_have_skills`, `model_tags`, `right_tags`, `wrong_tags`, `missing_tags`, `wrong_tag_reasons`, `missing_tag_reasons`, `omitted_nice_to_have`, and exact counts).
-- `evaluate_tags.js` — Reproducible Node.js script (built-in `fs` and `path` only; no external dependencies) that parses `data/skill-list.csv` and `data/job-descriptions-tagged.csv`, applies the rubric, and writes `output/labels.csv` and `output/summary_metrics.json`.
+- `evaluate_tags.js` — Reproducible Node.js script (built-in `fs` and `path` only; no external dependencies) that parses `data/skill-list.csv` and `data/job-descriptions-tagged.csv`, applies the rubric, runs Fix A + Evidence Gate simulations, and writes `output/labels.csv` and `output/summary_metrics.json`.
+- `evaluate_tags.test.js` & `package.json` — Built-in `node --test` unit and integration suite (6 tests).
 - `data/` — Original input datasets (`skill-list.csv`, `job-descriptions-tagged.csv`).
 
 ---
@@ -50,8 +51,8 @@ A reproducible quality audit of model-generated skill tags across **50 job descr
 
 ## Recommended First Fix & Verification
 
-- **First Change:** Deterministic **Canonical Taxonomy Gate + Alias Normalizer** after model inference.
-- **Simulated Impact:** Eliminates **73.9% of wrong tags (`34 / 46`)** and **41.9% of missed required skills (`18 / 43`)**, lifting precision from **77.0% to 93.5% (`172 / 184`)** and required recall from **75.7% to 85.9% (`152 / 177`)**.
+- **First Change:** Deterministic **Canonical Taxonomy Gate + Alias Normalizer** (`postprocessTags()`) after model inference.
+- **Simulated Impact:** Eliminates **73.9% of wrong tags (`34 / 46`)** and **41.9% of missed required skills (`18 / 43`)**, lifting precision from **77.0% to 93.5% (`172 / 184`)** and required recall from **75.7% to 85.9% (`152 / 177`)**. Adding `applyEvidenceGate()` removes the remaining 12 company hallucinations (`100.0%` precision, `30 / 50` error-free JDs).
 - **Verification:** Evaluate on a fresh ~100-JD human-labeled held-out set (checking 0% out-of-taxonomy tags and no alias collisions) followed by a 1-week live shadow-run monitoring student match click-through.
 
 ---
@@ -62,6 +63,7 @@ Requires **Node.js** (tested on `v18.20.8`, no `npm install` needed):
 
 ```bash
 node evaluate_tags.js
+node --test
 ```
 
 ---

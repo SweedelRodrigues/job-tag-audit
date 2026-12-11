@@ -39,7 +39,9 @@ job-tag-audit/
 │   ├── README.md
 │   ├── writeup.md
 │   └── writeup.pdf
-├── evaluate_tags.js                  # Deterministic Node.js audit script (no external dependencies)
+├── evaluate_tags.js                  # Deterministic audit script + runnable Fix A & Evidence Gate
+├── evaluate_tags.test.js             # Unit & integration test suite (node --test)
+├── package.json                      # Project manifest and npm scripts
 └── README.md
 ```
 
@@ -90,15 +92,18 @@ All **50 / 50** job descriptions were audited deterministically against `data/sk
 - **First Change:** Insert a deterministic **Canonical Taxonomy Gate + Alias Normalizer** post-processing step on model outputs—mapping known aliases (`Excel` → `Microsoft Excel`, `Node` → `Node.js`, `Financial Modeling` → `Financial Modelling`, `JS` → `JavaScript`, `Postgres` → `PostgreSQL`, `ML` → `Machine Learning`, `Social Media` → `Social Media Marketing`, `API` → `REST APIs`) and rejecting any tag absent from `skill-list.csv`.
 - **Simulated Impact on This 50-JD Audit:** Eliminates **73.9% of wrong tags (`34 / 46`)** and **41.9% of missed required skills (`18 / 43`)** with zero model retraining *(next iteration: mask `company` and enforce JD evidence-span checks for the remaining 12 hallucinations and 25 omissions)*.
 
-| Metric | Baseline | After Fix A (Simulated) | Net Change |
+| Metric | Baseline | After Fix A (Simulated) | Fix A + Evidence Gate |
 |---|---:|---:|---:|
-| **Total Emitted Tags** | 200 | 184 | -16 out-of-taxonomy soft skills |
-| **Right Tags** | 154 | 172 | +18 aliases recovered |
-| **Wrong Tags** | 46 | 12 | -34 (-73.9% errors) |
-| **Tag Precision** | **77.0%** | **93.5%** | **+16.5 pp** |
-| **Matched Required Skills** | 134 / 177 | 152 / 177 | +18 matched |
-| **Missed Required Skills** | 43 / 177 | 25 / 177 | -18 (-41.9% misses) |
-| **Required-Skill Recall** | **75.7%** | **85.9%** | **+10.2 pp** |
+| **Total Emitted Tags** | 200 | 184 | 172 |
+| **Right Tags** | 154 | 172 | 172 |
+| **Wrong Tags** | 46 | 12 | **0** |
+| **Tag Precision** | **77.0%** | **93.5%** | **100.0%** |
+| **Matched Required Skills** | 134 / 177 | 152 / 177 | 152 / 177 |
+| **Missed Required Skills** | 43 / 177 | 25 / 177 | 25 / 177 |
+| **Required-Skill Recall** | **75.7%** | **85.9%** | **85.9%** |
+| **Error-Free JDs** | 9 / 50 | 20 / 50 | **30 / 50** |
+
+Both post-processors (`postprocessTags` for Fix A and `applyEvidenceGate` for lexical JD evidence-span grounding) are implemented and executed row-by-row inside `evaluate_tags.js`.
 
 - **Verification Plan:**
   1. Evaluate on a **fresh held-out set** (~100 human-labeled JDs outside these 50) to confirm 0% out-of-taxonomy tags, net precision/recall improvement, and no false alias collisions (e.g., `API` → `REST APIs` on non-REST roles).
@@ -116,7 +121,18 @@ From the repository root:
 
 ```bash
 node evaluate_tags.js
+# or: npm run audit
 ```
+
+### Run the Test Suite
+Uses Node's built-in test runner (`node:test`, zero external dependencies):
+
+```bash
+node --test
+# or: npm test
+```
+
+This runs 6 unit and integration tests covering CSV parsing, boundary-safe skill extraction, clause splitting, Fix A alias/taxonomy gating, the lexical evidence-span gate, and exact 50-JD count verification.
 
 This reads `data/skill-list.csv` and `data/job-descriptions-tagged.csv`, prints the JSON summary to stdout, and writes:
 - `output/labels.csv` — per-JD labels (`right_tags`, `wrong_tags`, `missing_tags`, reason codes, and counts)
