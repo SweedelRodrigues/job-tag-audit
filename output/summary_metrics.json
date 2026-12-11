@@ -419,6 +419,18 @@
     "matched_required": 152,
     "missed_required": 25,
     "required_recall_pct": 85.9,
-    "required_miss_rate_pct": 14.1
+    "required_miss_rate_pct": 14.1,
+    "jds_with_zero_errors": 20
+  },
+  "simulated_fix_a_plus_evidence_gate": {
+    "total_output_tags": 172,
+    "right_tags": 172,
+    "wrong_tags": 0,
+    "precision_pct": 100,
+    "matched_required": 152,
+    "missed_required": 25,
+    "required_recall_pct": 85.9,
+    "required_miss_rate_pct": 14.1,
+    "jds_with_zero_errors": 30
   }
 }

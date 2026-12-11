@@ -1,0 +1,14 @@
+{
+  "name": "job-tag-audit",
+  "version": "1.0.0",
+  "description": "Reproducible audit of model-generated job skill tags against a 54-skill canonical taxonomy.",
+  "main": "evaluate_tags.js",
+  "private": true,
+  "scripts": {
+    "audit": "node evaluate_tags.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
